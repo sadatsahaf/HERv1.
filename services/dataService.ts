@@ -21,6 +21,26 @@ const convertTimestamps = (data: any): any => {
   return data;
 };
 
+// Defined outside to allow usage within dataService methods without circular reference issues
+const seedData = async (userId: string) => {
+  const batch = writeBatch(db);
+  
+  // Seed Patients
+  INITIAL_PATIENTS.forEach(p => {
+    const ref = doc(db, `users/${userId}/patients/${p.id}`);
+    batch.set(ref, p);
+  });
+
+  // Seed Alerts
+  MOCK_ALERTS.forEach(a => {
+    const ref = doc(db, `users/${userId}/alerts/${a.id}`);
+    batch.set(ref, a);
+  });
+
+  await batch.commit();
+  console.log("Seeded initial data for user:", userId);
+};
+
 export const dataService = {
   // Subscribe to Patients
   subscribeToPatients: (userId: string, onUpdate: (data: MonitoredIndividual[]) => void) => {
@@ -34,7 +54,7 @@ export const dataService = {
       
       // If empty, seed data (for demo purposes for new users)
       if (patients.length === 0 && !snapshot.metadata.fromCache) {
-        dataService.seedData(userId);
+        seedData(userId);
       } else {
         onUpdate(patients);
       }
@@ -84,22 +104,5 @@ export const dataService = {
   },
 
   // Seed Initial Data for New Users
-  seedData: async (userId: string) => {
-    const batch = writeBatch(db);
-    
-    // Seed Patients
-    INITIAL_PATIENTS.forEach(p => {
-      const ref = doc(db, `users/${userId}/patients/${p.id}`);
-      batch.set(ref, p);
-    });
-
-    // Seed Alerts
-    MOCK_ALERTS.forEach(a => {
-      const ref = doc(db, `users/${userId}/alerts/${a.id}`);
-      batch.set(ref, a);
-    });
-
-    await batch.commit();
-    console.log("Seeded initial data for user:", userId);
-  }
+  seedData
 };

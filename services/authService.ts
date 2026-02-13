@@ -4,12 +4,15 @@ import {
   OAuthProvider,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
-  signOut
+  signOut,
+  UserCredential
 } from 'firebase/auth';
-import type { User } from 'firebase/auth';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { auth, db } from '../firebaseConfig';
 import { UserProfile, UserRole } from '../types';
+
+// Workaround: Derive User type from UserCredential as direct export might be missing in some environments
+type User = UserCredential['user'];
 
 const googleProvider = new GoogleAuthProvider();
 const appleProvider = new OAuthProvider('apple.com');
