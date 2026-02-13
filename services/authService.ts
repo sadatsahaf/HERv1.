@@ -1,13 +1,12 @@
-
 import { 
   signInWithPopup, 
   GoogleAuthProvider, 
   OAuthProvider,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
-  signOut,
-  User
+  signOut
 } from 'firebase/auth';
+import type { User } from 'firebase/auth';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { auth, db } from '../firebaseConfig';
 import { UserProfile, UserRole } from '../types';
