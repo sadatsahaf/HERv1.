@@ -1,0 +1,7 @@
+{
+  "name": "HERCULES v1",
+  "description": "A high-fidelity glassmorphic monitoring dashboard for caregivers of vulnerable individuals. Connects with wearable data to provide real-time vitals, location tracking, threat detection, and AI-powered insights.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
