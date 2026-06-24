@@ -2,7 +2,7 @@ import { GoogleGenAI } from "@google/genai";
 import { MonitoredIndividual, AiInsight } from '../types';
 
 export const analyzePatientStatus = async (patient: MonitoredIndividual): Promise<AiInsight> => {
-  if (!process.env.API_KEY) {
+  if (!import.meta.env.VITE_GEMINI_API_KEY) {
     return {
       summary: "API Key not configured. Using simulated AI response.",
       recommendations: ["Check device connectivity.", "Ensure medication was administered."],
@@ -11,10 +11,10 @@ export const analyzePatientStatus = async (patient: MonitoredIndividual): Promis
   }
 
   try {
-    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+    const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_GEMINI_API_KEY });
     
     const prompt = `
-      You are an AI medical assistant for a caregiver monitoring application called Guardian.
+      You are an AI medical assistant for a caregiver monitoring application called HERCULES.
       Analyze the following patient data and provide a safety assessment.
       
       Patient Profile:
@@ -38,17 +38,16 @@ export const analyzePatientStatus = async (patient: MonitoredIndividual): Promis
     `;
 
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
+      model: 'gemini-1.5-flash',
       contents: prompt,
-      config: {
-        responseMimeType: "application/json"
-      }
+      
     });
 
     const text = response.text;
     if (!text) throw new Error("No response from AI");
 
-    const parsed = JSON.parse(text);
+    const clean = text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
     return {
       summary: parsed.summary || "Analysis complete.",
       recommendations: parsed.recommendations || [],
