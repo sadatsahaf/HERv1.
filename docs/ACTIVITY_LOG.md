@@ -1,0 +1,106 @@
+# ACTIVITY_LOG.md — Append-only. Do not edit past entries.
+
+Format: see `scribe.md` §3. Entries below the line "pre-scribe backfill" were reconstructed by the CTM from the planning conversation of 10 Dec 2026 so the record starts complete. Live entries begin when the scribe starts.
+
+## Pre-scribe backfill (2026-12-10)
+
+### EVT-20261210-ctm-001
+- time: 2026-12-10 (exact time not recorded)
+- agent: ctm
+- task: PLAN
+- phase: NOTE
+- intent: understand current repo state before planning
+- action: cloned `github.com/sadatsahaf/HERv1.`, ran `npm install`, `npx tsc --noEmit`, `vite build`, booted dev server
+- files: none
+- evidence: `tsc` 13 errors; `vite build` OK (1.07 MB single chunk); dev server HTTP 200
+- next: audit source for behaviour vs README claims
+
+### EVT-20261210-ctm-002
+- time: 2026-12-10
+- agent: ctm
+- task: PLAN
+- phase: NOTE
+- intent: verify README/issues.md claims against code
+- action: grepped for breach math, live updates, SOS triggers, role refs, env use, vite config
+- files: `App.tsx`, `services/*`, `vite.config.ts`, `types.ts`, components
+- evidence: no distance/point-in-polygon code; no live update loop; breach alert only when last history point already typed `GEOFENCE_BREACH`; `vite.config.ts` defines `process.env` = whole env; Gemini key read from `VITE_GEMINI_API_KEY`; role references listed in plan.md F-07
+- next: classify findings F-01…F-14
+
+### EVT-20261210-ctm-003
+- time: 2026-12-10
+- agent: ctm
+- task: PLAN
+- phase: DECISION
+- intent: fix scope against the 14 Dec deadline
+- action: scope set to demo (preseeded data), backend-only; UI/UX owned by external dev; role selection removed
+- files: none
+- evidence: see DECISIONS D-001, D-003, D-004
+- next: produce documentation set
+
+### EVT-20261210-ctm-004
+- time: 2026-12-10
+- agent: ctm
+- task: PLAN
+- phase: DECISION
+- intent: choose base code
+- action: base = GitHub repo `main`; any other build is discarded
+- files: none
+- evidence: see DECISIONS D-002
+- next: write plan, tasks, rules, loop protocol, scribe spec
+
+### EVT-20261210-ctm-005
+- time: 2026-12-10
+- agent: ctm
+- task: PLAN
+- phase: NOTE
+- intent: establish process
+- action: adopted loop engineering (builder → independent verifier → fix → re-verify) and an always-on scribe; all documents in markdown
+- files: `loop-protocol.md`, `scribe.md`, `agents.md`
+- evidence: documents written
+- next: await CTM answers to open items O-1…O-4, then start T-001
+
+## Live log (scribe appends below)
+
+### EVT-20261212-ctm-006
+- time: 2026-12-12 (exact time not recorded — pre-scribe backfill)
+- agent: ctm
+- task: PLAN
+- phase: DECISION
+- intent: correct scope after CTM feedback (demo already exists ~9 months; target is a strong base, tuning on hackathon day)
+- action: replaced demo-hardening plan with base-structure plan; documents rewritten (plan, tasks, instructions, db, backend, deploy, verification); `demo-script.md` removed, `hackathon-day.md` added
+- files: all docs in `hercules-docs/`
+- evidence: DECISIONS D-012…D-018; task IDs cross-referenced
+- next: start the scribe, then T-001…T-005 on Sat 12 Dec
+
+### EVT-20261212T0734Z-builder-infra-001
+- time: 2026-12-12T07:34Z (Dhaka UTC+6: 13:34)
+- agent: builder-infra
+- task: T-001, T-002, T-003, T-004, T-005, T-006
+- phase: SELF-CHECK
+- intent: complete M0 foundation (scripts, env template, CI, build fix, env leakage fix, role removal, Apple sign-in removal, Antigravity agent config install)
+- action: unstaged `.env` from git index; updated `package.json` with approved deps and `typecheck`/`test`/`test:rules`/`verify`/`simulate` scripts; created `.env.example`, `.github/workflows/ci.yml`, `vite-env.d.ts`; updated `README.md`, `.gitignore`, `vite.config.ts`; removed role selection and Apple sign-in from `types.ts`, `services/authService.ts`, `components/PatientCard.tsx`, `components/MapWidget.tsx`, `App.tsx`; installed Antigravity rules/skills/workflows into `.agents/`.
+- files: `package.json`, `package-lock.json`, `.env.example`, `.github/workflows/ci.yml`, `README.md`, `.gitignore`, `vite.config.ts`, `vite-env.d.ts`, `types.ts`, `services/authService.ts`, `components/PatientCard.tsx`, `components/MapWidget.tsx`, `App.tsx`, `.agents/rules/*`, `.agents/skills/*`, `.agents/workflows/*`
+- evidence: `npm run typecheck` exit 0 (0 errors); `npm run build` exit 0 (`dist/assets/index-T-_pktQ3.js`); `npm test` exit 0; `Select-String` on `App.tsx`, `types.ts`, `services/*.ts`, `components/*.tsx` for `UserRole|ROLE_SELECTION|userRole|isStandardUser|\.role\b|signInWithApple` returned 0 matches; `Select-String` on `dist/assets/*.js` for `GEMINI_API_KEY|FIREBASE_PRIVATE_KEY|DEVICE_KEY_SECRET` returned 0 matches.
+- next: ready for independent verification of M0 (T-001..T-006) or proceed to M1 (T-010..T-014)
+
+### EVT-20261212T0758Z-verifier-001
+- time: 2026-12-12T07:58Z (Dhaka UTC+6: 13:58)
+- agent: verifier
+- task: T-001, T-002, T-003, T-004, T-005, T-006
+- phase: VERDICT
+- intent: independently verify M0 foundation tasks (round 1) against docs/tasks.md and docs/verification.md
+- action: ran npm run typecheck, npm run build, npm test, git status/branch-a/log, secret scan grep, role leftover grep, Apple sign-in grep, T-003 canary build test (SECRET_CANARY_123 in .env), inspected .env.example vs docs/backend.md §8, and listed .agents/ files.
+- files: docs/ACTIVITY_LOG.md
+- evidence: typecheck exit 0; build exit 0; vitest exit 0 (no test files yet); canary SECRET_CANARY_123 absent from dist; dist process.env/secret grep 0 hits; secret scan 0 hits; role grep 0 hits; Apple provider/UI grep 0 hits (only Icons.Apple in UI-owned constants.tsx); T-001 FAIL on git branch check (`On branch master`, `No commits yet`, no `main` or `develop` branch).
+- next: builder-infra to commit base on `main` and create `develop` branch from `main` (D-1), then re-verify T-001; T-002..T-006 PASS.
+
+### EVT-20261212T0800Z-builder-infra-002
+- time: 2026-12-12T08:00Z (Dhaka UTC+6: 14:00)
+- agent: builder-infra
+- task: T-001
+- phase: FIX
+- intent: fix D-1 (create main and develop branches)
+- action: renamed `master` to `main`, committed M0 base (excluding `.env`, `dist/`, `node_modules/`), and created `develop` branch from `main`.
+- files: none (git branch/commit state)
+- evidence: `git branch -a` shows `main` and `develop`
+- next: re-verify T-001 round 2 with independent verifier
