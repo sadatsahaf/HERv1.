@@ -20,6 +20,9 @@ async function authedPost<T>(path: string, body?: unknown): Promise<T> {
 
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
+    if (res.status === 404) {
+      message = 'API server unavailable. Run vercel dev instead of npm run dev.';
+    }
     try {
       const errJson = await res.json();
       if (errJson?.error?.message) {
