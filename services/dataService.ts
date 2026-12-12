@@ -1,108 +1,178 @@
-
 import { db } from '../firebaseConfig';
-import { 
-  collection, doc, onSnapshot, updateDoc, setDoc, 
-  query, orderBy, writeBatch, Timestamp 
+import {
+  collection,
+  doc,
+  getDoc,
+  onSnapshot,
+  orderBy,
+  query,
+  Timestamp,
+  Unsubscribe,
+  updateDoc,
 } from 'firebase/firestore';
-import { MonitoredIndividual, Alert } from '../types';
-import { INITIAL_PATIENTS, MOCK_ALERTS } from '../constants';
+import {
+  Alert,
+  DataError,
+  DataErrorCode,
+  MonitoredIndividual,
+  Note,
+  UserSettings,
+} from '../types';
 
-// Helper to convert Firestore Timestamp to JS Date
-const convertTimestamps = (data: any): any => {
+const DEFAULT_SETTINGS: UserSettings = {
+  notifications: true,
+  emailReports: true,
+  locationHistory: true,
+  darkMode: true,
+  units: 'metric',
+};
+
+const NOTE_HISTORY_MAX = 200;
+
+const convertTimestamps = (data: unknown): unknown => {
   if (data instanceof Timestamp) return data.toDate();
   if (Array.isArray(data)) return data.map(convertTimestamps);
   if (typeof data === 'object' && data !== null) {
-    const newObj: any = {};
-    for (const key in data) {
-      newObj[key] = convertTimestamps(data[key]);
+    const newObj: Record<string, unknown> = {};
+    for (const [key, val] of Object.entries(data)) {
+      newObj[key] = convertTimestamps(val);
     }
     return newObj;
   }
   return data;
 };
 
-// Defined outside to allow usage within dataService methods without circular reference issues
-const seedData = async (userId: string) => {
-  const batch = writeBatch(db);
-  
-  // Seed Patients
-  INITIAL_PATIENTS.forEach(p => {
-    const ref = doc(db, `users/${userId}/patients/${p.id}`);
-    batch.set(ref, p);
-  });
+function mapFirestoreCode(rawCode?: string): DataErrorCode {
+  switch (rawCode) {
+    case 'permission-denied':
+      return 'permission-denied';
+    case 'unavailable':
+      return 'unavailable';
+    case 'not-found':
+      return 'not-found';
+    case 'invalid-argument':
+      return 'invalid-argument';
+    default:
+      return 'unknown';
+  }
+}
 
-  // Seed Alerts
-  MOCK_ALERTS.forEach(a => {
-    const ref = doc(db, `users/${userId}/alerts/${a.id}`);
-    batch.set(ref, a);
-  });
-
-  await batch.commit();
-  console.log("Seeded initial data for user:", userId);
-};
+export function toDataError(err: unknown, fallbackMessage = 'Data operation failed'): DataError {
+  if (typeof err === 'object' && err !== null && 'code' in err) {
+    const e = err as { code?: string; message?: string };
+    return {
+      code: mapFirestoreCode(e.code),
+      message: e.message || fallbackMessage,
+      cause: err,
+    };
+  }
+  return {
+    code: 'unknown',
+    message: err instanceof Error ? err.message : fallbackMessage,
+    cause: err,
+  };
+}
 
 export const dataService = {
-  // Subscribe to Patients
-  subscribeToPatients: (userId: string, onUpdate: (data: MonitoredIndividual[]) => void) => {
-    const ref = collection(db, `users/${userId}/patients`);
-    // Listen for real-time updates
-    return onSnapshot(ref, (snapshot) => {
-      const patients = snapshot.docs.map(doc => ({ 
-        id: doc.id, 
-        ...convertTimestamps(doc.data()) 
-      })) as MonitoredIndividual[];
-      
-      // If empty, seed data (for demo purposes for new users)
-      if (patients.length === 0 && !snapshot.metadata.fromCache) {
-        seedData(userId);
-      } else {
-        onUpdate(patients);
+  subscribeToPatients: (
+    circleId: string,
+    onData: (data: MonitoredIndividual[]) => void,
+    onError: (err: DataError) => void
+  ): Unsubscribe => {
+    const ref = collection(db, 'circles', circleId, 'patients');
+    return onSnapshot(
+      ref,
+      (snapshot) => {
+        const patients = snapshot.docs.map((d) => ({
+          id: d.id,
+          ...(convertTimestamps(d.data()) as Record<string, unknown>),
+        })) as MonitoredIndividual[];
+        onData(patients);
+      },
+      (err) => {
+        onError(toDataError(err, 'Failed to subscribe to patients'));
       }
-    });
+    );
   },
 
-  // Subscribe to Alerts
-  subscribeToAlerts: (userId: string, onUpdate: (data: Alert[]) => void) => {
-    const ref = collection(db, `users/${userId}/alerts`);
-    // Basic query. Note: Firestore requires an index for compound queries or sorting 
-    // if using multiple fields. 'timestamp' sort might require an index creation in console.
-    // If it fails initially, check console for index creation link.
-    const q = query(ref, orderBy('timestamp', 'desc')); 
-    
-    return onSnapshot(q, (snapshot) => {
-      const alerts = snapshot.docs.map(doc => ({ 
-        id: doc.id, 
-        ...convertTimestamps(doc.data()) 
-      })) as Alert[];
-      onUpdate(alerts);
-    }, (error) => {
-      console.warn("Firestore Query Error (Likely missing index):", error);
-      // Fallback: fetch without sort if index is missing
-      onSnapshot(ref, (snap) => {
-        const unsorted = snap.docs.map(doc => ({ id: doc.id, ...convertTimestamps(doc.data()) })) as Alert[];
-        onUpdate(unsorted.sort((a,b) => b.timestamp.getTime() - a.timestamp.getTime()));
+  subscribeToAlerts: (
+    circleId: string,
+    onData: (data: Alert[]) => void,
+    onError: (err: DataError) => void
+  ): Unsubscribe => {
+    const ref = collection(db, 'circles', circleId, 'alerts');
+    const q = query(ref, orderBy('timestamp', 'desc'));
+    return onSnapshot(
+      q,
+      (snapshot) => {
+        const alerts = snapshot.docs.map((d) => ({
+          id: d.id,
+          ...(convertTimestamps(d.data()) as Record<string, unknown>),
+        })) as Alert[];
+        onData(alerts);
+      },
+      (err) => {
+        onError(toDataError(err, 'Failed to subscribe to alerts'));
+      }
+    );
+  },
+
+  updatePatient: async (circleId: string, patient: MonitoredIndividual): Promise<void> => {
+    const ref = doc(db, 'circles', circleId, 'patients', patient.id);
+    try {
+      await updateDoc(ref, {
+        safeZones: patient.safeZones,
+        notes: patient.notes,
+        noteHistory: (patient.noteHistory ?? []).slice(-NOTE_HISTORY_MAX),
       });
-    });
+    } catch (err) {
+      throw toDataError(err, 'Failed to update patient');
+    }
   },
 
-  // Update Patient Data
-  updatePatient: async (userId: string, patient: MonitoredIndividual) => {
-    const ref = doc(db, `users/${userId}/patients/${patient.id}`);
-    await setDoc(ref, patient, { merge: true });
+  addNote: async (circleId: string, patientId: string, note: Note): Promise<void> => {
+    const ref = doc(db, 'circles', circleId, 'patients', patientId);
+    try {
+      const snap = await getDoc(ref);
+      const existing = snap.exists()
+        ? ((convertTimestamps(snap.data()) as { noteHistory?: Note[] }).noteHistory ?? [])
+        : [];
+      const updatedHistory = [...existing, note].slice(-NOTE_HISTORY_MAX);
+      await updateDoc(ref, {
+        noteHistory: updatedHistory,
+      });
+    } catch (err) {
+      throw toDataError(err, 'Failed to add note');
+    }
   },
 
-  // Mark Alert Read
-  markAlertRead: async (userId: string, alertId: string) => {
-    const ref = doc(db, `users/${userId}/alerts/${alertId}`);
-    await updateDoc(ref, { read: true });
+  markAlertRead: async (circleId: string, alertId: string): Promise<void> => {
+    const ref = doc(db, 'circles', circleId, 'alerts', alertId);
+    try {
+      await updateDoc(ref, { read: true });
+    } catch (err) {
+      throw toDataError(err, 'Failed to mark alert read');
+    }
   },
 
-  // Create New Alert
-  createAlert: async (userId: string, alert: Alert) => {
-    const ref = doc(db, `users/${userId}/alerts/${alert.id}`);
-    await setDoc(ref, alert);
+  getSettings: async (uid: string): Promise<UserSettings> => {
+    const ref = doc(db, 'users', uid);
+    try {
+      const snap = await getDoc(ref);
+      if (!snap.exists()) return { ...DEFAULT_SETTINGS };
+      const data = snap.data() as { settings?: Partial<UserSettings> };
+      return { ...DEFAULT_SETTINGS, ...(data.settings ?? {}) };
+    } catch (err) {
+      throw toDataError(err, 'Failed to load settings');
+    }
   },
 
-  // Seed Initial Data for New Users
-  seedData
+  saveSettings: async (uid: string, settings: UserSettings): Promise<void> => {
+    const ref = doc(db, 'users', uid);
+    try {
+      await updateDoc(ref, { settings });
+    } catch (err) {
+      throw toDataError(err, 'Failed to save settings');
+    }
+  },
 };

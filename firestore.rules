@@ -1,0 +1,58 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isMember(cid) {
+      return signedIn() &&
+        request.auth.uid in get(/databases/$(database)/documents/circles/$(cid)).data.memberUids;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['id', 'name', 'email', 'avatarUrl', 'plan', 'joinedDate', 'settings']);
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'avatarUrl', 'settings']);
+
+      match /pushTokens/{token} {
+        allow read, write: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    match /circles/{cid} {
+      allow read: if isMember(cid);
+      allow write: if false;
+
+      match /patients/{pid} {
+        allow read: if isMember(cid);
+        allow update: if isMember(cid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['safeZones', 'notes', 'noteHistory']);
+        allow create, delete: if false;
+
+        match /readings/{rid} {
+          allow read: if isMember(cid);
+          allow write: if false;
+        }
+      }
+
+      match /alerts/{aid} {
+        allow read: if isMember(cid);
+        allow update: if isMember(cid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+        allow create, delete: if false;
+      }
+
+      match /devices/{did} {
+        allow read: if isMember(cid);
+        allow write: if false;
+      }
+    }
+
+    match /deviceIndex/{id} {
+      allow read, write: if false;
+    }
+  }
+}

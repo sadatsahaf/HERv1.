@@ -9,6 +9,7 @@ import NotesWidget from './components/NotesWidget';
 import ThreatBadge from './components/ThreatBadge';
 import { analyzePatientStatus } from './services/geminiService';
 import { authService } from './services/authService';
+import { apiClient } from './services/apiClient';
 import { dataService } from './services/dataService';
 import { auth } from './firebaseConfig';
 import { onAuthStateChanged } from 'firebase/auth';
@@ -18,6 +19,8 @@ type ViewState = 'AUTH' | 'DASHBOARD' | 'PATIENT_DETAIL' | 'MAP' | 'ALERTS' | 'S
 const App: React.FC = () => {
   // Global App State
   const [user, setUser] = useState<UserProfile | null>(null);
+  const [circleId, setCircleId] = useState<string | null>(null);
+  const [dataError, setDataError] = useState<string | null>(null);
   
   // App Data State (Synced with Firestore)
   const [patients, setPatients] = useState<MonitoredIndividual[]>([]);
@@ -53,42 +56,66 @@ const App: React.FC = () => {
   useEffect(() => {
     const unsubscribeAuth = onAuthStateChanged(auth, async (currentUser) => {
       if (currentUser) {
-        let profile = await authService.getUserProfile(currentUser.uid);
-        if (!profile) {
-          profile = await authService.createUserProfile(currentUser);
+        setDataError(null);
+        try {
+          let profile = await authService.getUserProfile(currentUser.uid);
+          if (!profile) {
+            profile = await authService.createUserProfile(currentUser);
+          }
+          const boot = await apiClient.bootstrap();
+          const loadedSettings = await dataService.getSettings(currentUser.uid);
+          setSettings(loadedSettings);
+          setCircleId(boot.circleId);
+          setUser(profile);
+          setCurrentView('DASHBOARD');
+        } catch (err: unknown) {
+          console.error('Initialization Error:', err);
+          setDataError(err instanceof Error ? err.message : 'Failed to initialize account');
         }
-        setUser(profile);
-        setCurrentView('DASHBOARD');
       } else {
         setUser(null);
+        setCircleId(null);
         setPatients([]);
         setAlerts([]);
+        setDataError(null);
         setCurrentView('AUTH');
       }
     });
     return () => unsubscribeAuth();
   }, []);
 
-  // Subscribe to Data when User is logged in
+  // Subscribe to Data when User and Circle are ready
   useEffect(() => {
-    if (user?.id) {
-      const unsubPatients = dataService.subscribeToPatients(user.id, (data) => {
-        setPatients(data);
-        if (!selectedPatientId && data.length > 0) {
-          setSelectedPatientId(data[0].id);
+    if (user?.id && circleId) {
+      const unsubPatients = dataService.subscribeToPatients(
+        circleId,
+        (data) => {
+          setPatients(data);
+          if (!selectedPatientId && data.length > 0) {
+            setSelectedPatientId(data[0].id);
+          }
+        },
+        (err) => {
+          setDataError(err.message);
         }
-      });
-      
-      const unsubAlerts = dataService.subscribeToAlerts(user.id, (data) => {
-        setAlerts(data);
-      });
+      );
+
+      const unsubAlerts = dataService.subscribeToAlerts(
+        circleId,
+        (data) => {
+          setAlerts(data);
+        },
+        (err) => {
+          setDataError(err.message);
+        }
+      );
 
       return () => {
         unsubPatients();
         unsubAlerts();
       };
     }
-  }, [user?.id]);
+  }, [user?.id, circleId]);
 
   // Derived state
   const selectedPatient = patients.find(p => p.id === selectedPatientId) || patients[0];
@@ -149,39 +176,15 @@ const App: React.FC = () => {
   };
 
   const handlePatientUpdate = (updatedPatient: MonitoredIndividual) => {
-    if (!user) return;
-
-    // Check for Geofence Breach to generate Alert
-    const lastPoint = updatedPatient.locationHistory[updatedPatient.locationHistory.length - 1];
-    if (lastPoint && lastPoint.type === 'GEOFENCE_BREACH') {
-      const alertExists = alerts.some(a => 
-        a.patientId === updatedPatient.id && 
-        a.type === 'GEOFENCE' && 
-        Math.abs(new Date(a.timestamp).getTime() - new Date(lastPoint.timestamp).getTime()) < 5000 // Avoid duplicate alert within 5s
-      );
-
-      if (!alertExists) {
-        const newAlert: Alert = {
-          id: `alert-${Date.now()}`,
-          patientId: updatedPatient.id,
-          type: 'GEOFENCE',
-          message: `${updatedPatient.name} has breached a Safe Zone!`,
-          timestamp: lastPoint.timestamp,
-          severity: ThreatLevel.DANGER,
-          read: false
-        };
-        // Persist Alert
-        dataService.createAlert(user.id, newAlert);
-      }
-    }
-
-    // Persist Patient Update
-    dataService.updatePatient(user.id, updatedPatient);
+    if (!user || !circleId) return;
+    dataService.updatePatient(circleId, updatedPatient).catch((err) => {
+      setDataError(err.message || 'Failed to update patient');
+    });
   };
 
   const handleAddNote = (content: string) => {
-    if (!user || !selectedPatient) return;
-    
+    if (!user || !circleId || !selectedPatient) return;
+
     const newNote = {
       id: `n-${Date.now()}`,
       timestamp: new Date(),
@@ -189,12 +192,9 @@ const App: React.FC = () => {
       author: user.name || 'Guardian'
     };
 
-    const updatedPatient = {
-      ...selectedPatient,
-      noteHistory: [...selectedPatient.noteHistory, newNote]
-    };
-
-    handlePatientUpdate(updatedPatient);
+    dataService.addNote(circleId, selectedPatient.id, newNote).catch((err) => {
+      setDataError(err.message || 'Failed to add note');
+    });
   };
 
   const handleAiAnalysis = async () => {
@@ -207,8 +207,10 @@ const App: React.FC = () => {
   };
 
   const dismissAlert = (id: string) => {
-    if (!user) return;
-    dataService.markAlertRead(user.id, id);
+    if (!user || !circleId) return;
+    dataService.markAlertRead(circleId, id).catch((err) => {
+      setDataError(err.message || 'Failed to mark alert read');
+    });
   };
 
   const simulateScan = () => {
@@ -217,7 +219,18 @@ const App: React.FC = () => {
   };
 
   const toggleSetting = (key: keyof typeof settings) => {
-    setSettings(prev => ({ ...prev, [key]: !prev[key] }));
+    setSettings(prev => {
+      const next = { ...prev, [key]: !prev[key] };
+      if (user) {
+        dataService.saveSettings(user.id, {
+          ...next,
+          units: next.units === 'imperial' ? 'imperial' : 'metric',
+        }).catch((err) => {
+          setDataError(err.message || 'Failed to save settings');
+        });
+      }
+      return next;
+    });
   };
 
   // --- Render Helpers ---
@@ -357,7 +370,25 @@ const App: React.FC = () => {
   }
 
   // --- Main App ---
-  if (!user) return null;
+  if (!user) {
+    if (dataError) {
+      return (
+        <div className="min-h-screen bg-guardian-bg flex items-center justify-center p-4">
+          <div className="glass-panel p-6 rounded-2xl max-w-md w-full border border-red-500/30 text-center space-y-4">
+            <h2 className="text-lg font-bold text-red-400">Initialization Error</h2>
+            <p className="text-sm text-gray-300">{dataError}</p>
+            <button
+              onClick={handleLogout}
+              className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm text-white"
+            >
+              Sign Out
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return null;
+  }
 
   // Use a fallback dashboard if still loading data but user is auth'd
   if (user && patients.length === 0 && currentView === 'DASHBOARD') {
@@ -417,6 +448,17 @@ const App: React.FC = () => {
 
       {/* Main Content Area */}
       <main className={`pt-24 px-4 md:px-8 max-w-7xl mx-auto min-h-[calc(100vh-6rem)] ${!user ? 'hidden' : ''}`}>
+        {dataError && (
+          <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-sm flex items-center justify-between gap-4">
+            <span>{dataError}</span>
+            <button
+              onClick={() => setDataError(null)}
+              className="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-xs text-white"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
         
         {currentView === 'DASHBOARD' && user && (
           /* ================= DASHBOARD VIEW ================= */

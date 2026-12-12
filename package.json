@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "test:rules": "firebase emulators:exec --only firestore \"vitest run tests/rules.test.ts\"",
+    "test:rules": "firebase emulators:exec --only firestore \"vitest run --config vitest.rules.config.ts\"",
     "verify": "npm run typecheck && npm run build && npm test && npm run test:rules",
     "simulate": "tsx scripts/simulate.ts"
   },

@@ -115,3 +115,25 @@ Format: see `scribe.md` §3. Entries below the line "pre-scribe backfill" were r
 - files: docs/ACTIVITY_LOG.md
 - evidence: git status clean on develop; branches main and develop present; commit 8b4c706 references EVT-20261212T0800Z-builder-infra-002; typecheck exit 0; build exit 0; vitest exit 0; secret scan 0 real secret matches (only regex string in integration/tasks.md:12).
 - next: T-001 PASS (M0 complete, ready for M1).
+
+### EVT-20261212T0806Z-builder-data-001
+- time: 2026-12-12T08:06Z (Dhaka UTC+6: 14:06)
+- agent: builder-data
+- task: T-010, T-011, T-012, T-013, T-014
+- phase: PLAN
+- intent: implement M1 Data Foundation (shared types, Firestore rules + emulator tests, Admin SDK + auth/HTTP helpers, bootstrap/reset endpoints + seed, circle-aware client dataService + App wiring)
+- action: planning M1 steps in order: T-010 (types.ts), T-011 (firestore.rules, firestore.indexes.json, firebase.json, tests/rules.test.ts), T-012 (lib/firebaseAdmin.ts, lib/http.ts, lib/auth.ts + unit tests), T-013 (seed/seedData.ts, lib/bootstrap.ts, api/bootstrap.ts, api/reset.ts, services/apiClient.ts), T-014 (firebaseConfig.ts, services/dataService.ts, App.tsx)
+- files: none
+- evidence: n/a — planning
+- next: implement T-010 in types.ts
+
+### EVT-20261212T0818Z-builder-data-002
+- time: 2026-12-12T08:18Z (Dhaka UTC+6: 14:18)
+- agent: builder-data
+- task: T-010, T-011, T-012, T-013, T-014
+- phase: SELF-CHECK
+- intent: verify M1 Data Foundation implementation before independent verification
+- action: ran `npm run verify` (`typecheck` + `build` + `test` + `test:rules`)
+- files: `types.ts`, `firestore.rules`, `firestore.indexes.json`, `firebase.json`, `vitest.config.ts`, `vitest.rules.config.ts`, `package.json`, `tests/rules.test.ts`, `lib/firebaseAdmin.ts`, `lib/http.ts`, `lib/auth.ts`, `tests/auth.test.ts`, `seed/seedData.ts`, `lib/bootstrap.ts`, `api/bootstrap.ts`, `api/reset.ts`, `services/apiClient.ts`, `tests/bootstrap.test.ts`, `firebaseConfig.ts`, `services/dataService.ts`, `App.tsx`
+- evidence: `npm run verify` exited 0 (`typecheck` 0 errors; `vite build` exit 0; `vitest run` 9/9 passed across `tests/auth.test.ts` and `tests/bootstrap.test.ts`; `test:rules` 7/7 passed in Firestore emulator).
+- next: hand off M1 (T-010..T-014) to independent verifier
