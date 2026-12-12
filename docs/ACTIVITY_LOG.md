@@ -104,3 +104,14 @@ Format: see `scribe.md` §3. Entries below the line "pre-scribe backfill" were r
 - files: none (git branch/commit state)
 - evidence: `git branch -a` shows `main` and `develop`
 - next: re-verify T-001 round 2 with independent verifier
+
+### EVT-20261212T0803Z-verifier-002
+- time: 2026-12-12T08:03Z (Dhaka UTC+6: 14:03)
+- agent: verifier
+- task: T-001
+- phase: VERDICT
+- intent: re-verify T-001 round 2 after D-1 fix (main and develop branches created)
+- action: ran git status, git branch -a, git log -n 2 --oneline, npm run typecheck, npm run build, npm test, and secret scan grep on develop @ 8b4c706.
+- files: docs/ACTIVITY_LOG.md
+- evidence: git status clean on develop; branches main and develop present; commit 8b4c706 references EVT-20261212T0800Z-builder-infra-002; typecheck exit 0; build exit 0; vitest exit 0; secret scan 0 real secret matches (only regex string in integration/tasks.md:12).
+- next: T-001 PASS (M0 complete, ready for M1).

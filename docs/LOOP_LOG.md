@@ -4,11 +4,12 @@ Rows are added when a task enters the loop and updated at every VERDICT. Rounds 
 
 | Task | Builder | Verifier | Round | Verdict | Defects raised | Evidence ref | Final |
 |---|---|---|---|---|---|---|---|
-| T-001 | | | | | | | TODO |
-| T-002 | | | | | | | TODO |
-| T-003 | | | | | | | TODO |
-| T-004 | | | | | | | TODO |
-| T-005 | | | | | | | TODO |
+| T-001 | builder-infra | verifier | 2 | PASS | D-1 (fixed round 2) | EVT-20261212T0803Z-verifier-002 | PASS |
+| T-002 | builder-infra | verifier | 1 | PASS | none | EVT-20261212T0758Z-verifier-001 | PASS |
+| T-003 | builder-infra | verifier | 1 | PASS | none | EVT-20261212T0758Z-verifier-001 | PASS |
+| T-004 | builder-auth | verifier | 1 | PASS | none | EVT-20261212T0758Z-verifier-001 | PASS |
+| T-005 | builder-auth | verifier | 1 | PASS | none | EVT-20261212T0758Z-verifier-001 | PASS |
+| T-006 | builder-infra | verifier | 1 | PASS | none | EVT-20261212T0758Z-verifier-001 | PASS |
 | T-010 | | | | | | | TODO |
 | T-011 | | | | | | | TODO |
 | T-012 | | | | | | | TODO |
