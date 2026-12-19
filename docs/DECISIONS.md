@@ -20,3 +20,5 @@
 | D-016 | 2026-12-12 | **Device auth = derived HMAC key** `HMAC(DEVICE_KEY_SECRET, deviceId:keyVersion)`; no device secrets stored | Simple, rotatable, no secret storage | Active |
 | D-017 | 2026-12-12 | **Evaluator is a pure library with placeholder thresholds** in `config/thresholds.ts`; tuned on hackathon day; not clinical guidance | Clear tuning seam; testable | Active |
 | D-018 | 2026-12-12 | Cut line: T-024, extra simulator scenarios, CI workflow, then settings persistence are dropped first if behind on Sun 12:00 | Protect verification, rules, ingest, evaluator | Active |
+
+| D-025 | 2026-12-20 | **Ownership exception for `index.html` importmap (`T-023` D-1):** allow removing `"@google/genai"` from `index.html` importmap | Client no longer uses `@google/genai`; importmap entry caused `dist/index.html` to fail T-023 bundle check | Active |

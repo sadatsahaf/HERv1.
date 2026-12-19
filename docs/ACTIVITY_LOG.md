@@ -171,3 +171,25 @@ Format: see `scribe.md` §3. Entries below the line "pre-scribe backfill" were r
 - files: `config/thresholds.ts`, `lib/evaluator.ts`, `lib/notify.ts`, `lib/deviceAuth.ts`, `lib/ingest.ts`, `api/ingest.ts`, `scripts/device-key.ts`, `scripts/simulate.ts`, `lib/analyze.ts`, `api/analyze.ts`, `services/geminiService.ts`, `App.tsx`, `docs/DECISIONS.md`, `tests/evaluator.test.ts`, `tests/ingest.test.ts`, `tests/analyze.test.ts`
 - evidence: `npm run verify` exited 0 (`typecheck` 0 errors; `vite build` exit 0; `vitest run` 37/37 passed across 5 test files; `test:rules` 7/7 passed in Firestore emulator).
 - next: hand off M2 (T-020..T-024) to independent verifier
+
+### EVT-20261219T1859Z-verifier-004
+- time: 2026-12-19T18:59Z (Dhaka UTC+6: 2026-12-20 00:59)
+- agent: verifier
+- task: T-020, T-021, T-022, T-023, T-024
+- phase: VERDICT
+- intent: independently verify M2 Engine and AI (round 1) against docs/tasks.md, docs/backend.md, and docs/verification.md
+- action: ran `npm run verify` (`typecheck`, `build`, `test`, `test:rules`), checked `git diff 1f4bb04..HEAD --stat`, ran `git grep` for `\bany\b` in `api/ lib/ services/ config/ scripts/ seed/` and secret scan, ran `Select-String` on `dist/` for `VITE_GEMINI|@google/genai|generativelanguage|DEVICE_KEY_SECRET|GEMINI_API_KEY|FIREBASE_PRIVATE_KEY`, tested `scripts/device-key.ts` and `scripts/simulate.ts` against a closed port with `DEVICE_KEY_SECRET=test-secret-xyz`, and inspected `config/thresholds.ts`, `lib/evaluator.ts`, `lib/deviceAuth.ts`, `lib/ingest.ts`, `api/ingest.ts`, `scripts/device-key.ts`, `scripts/simulate.ts`, `lib/analyze.ts`, `api/analyze.ts`, `services/geminiService.ts`, `App.tsx`, `lib/notify.ts`, `docs/DECISIONS.md`, `index.html`, `firestore.rules`, and `tests/*.test.ts`.
+- files: `docs/ACTIVITY_LOG.md`
+- evidence: `npm run verify` exited 0 (`typecheck` 0 errors; `vite build` exit 0; `vitest run` 37/37 passed across 5 files including `tests/evaluator.test.ts` (20), `tests/ingest.test.ts` (4), `tests/analyze.test.ts` (4); `test:rules` 7/7 passed); `git grep` for `\bany\b` returned 0 hits; secret scan 0 code hits; `scripts/device-key.ts` exit 0 without printing secret; `scripts/simulate.ts` exit 1 on closed port without printing secret; `Select-String` on `dist/` returned 1 match at `dist/index.html:72` (`"@google/genai": "https://esm.sh/@google/genai@^1.41.0"` from `index.html:71`).
+- next: T-020, T-021, T-022, T-024 PASS; T-023 FAIL (D-1: `dist/index.html:72` still contains `@google/genai` importmap entry from `index.html:71`).
+
+### EVT-20261219T1903Z-builder-ai-001
+- time: 2026-12-19T19:03Z (Dhaka UTC+6: 2026-12-20 01:03)
+- agent: builder-ai
+- task: T-023
+- phase: FIX
+- intent: fix D-1 (remove @google/genai from index.html importmap per CTM decision D-025)
+- action: recorded D-025 in `docs/DECISIONS.md`, removed `"@google/genai"` line from `index.html`, ran `npm run verify` and audited `dist/`
+- files: `index.html`, `docs/DECISIONS.md`
+- evidence: `npm run verify` exited 0; `Get-ChildItem -Path dist -Recurse -File | Select-String -Pattern 'VITE_GEMINI|@google/genai|generativelanguage'` returned 0 matches.
+- next: re-verify T-023 round 2 with independent verifier
