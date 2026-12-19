@@ -193,3 +193,14 @@ Format: see `scribe.md` §3. Entries below the line "pre-scribe backfill" were r
 - files: `index.html`, `docs/DECISIONS.md`
 - evidence: `npm run verify` exited 0; `Get-ChildItem -Path dist -Recurse -File | Select-String -Pattern 'VITE_GEMINI|@google/genai|generativelanguage'` returned 0 matches.
 - next: re-verify T-023 round 2 with independent verifier
+
+### EVT-20261219T1904Z-verifier-005
+- time: 2026-12-19T19:04Z (Dhaka UTC+6: 2026-12-20 01:04)
+- agent: verifier
+- task: T-023
+- phase: VERDICT
+- intent: re-verify T-023 round 2 after D-1 fix (removal of @google/genai from index.html importmap per D-025)
+- action: ran `npm run verify` (`typecheck`, `build`, `test`, `test:rules`), ran `Select-String` on `dist/` for `VITE_GEMINI|@google/genai|generativelanguage|DEVICE_KEY_SECRET|GEMINI_API_KEY|FIREBASE_PRIVATE_KEY`, and verified `docs/DECISIONS.md` (`D-025`) and `git diff 98197f3..HEAD --stat` on `develop` @ `8734c31`.
+- files: `docs/ACTIVITY_LOG.md`
+- evidence: `npm run verify` exited 0 (`typecheck` 0 errors; `vite build` exit 0, `dist/index.html` + `dist/assets/index-CJKoQFLZ.js`; `vitest run` 37/37 passed across 5 files; `test:rules` 7/7 passed); `Select-String` on `dist/` returned `0` matches.
+- next: T-023 PASS (all M2 tasks T-020..T-024 now PASS).

@@ -18,7 +18,7 @@ Rows are added when a task enters the loop and updated at every VERDICT. Rounds 
 | T-020 | builder-engine | verifier | 1 | PASS | none | EVT-20261219T1859Z-verifier-004 | PASS |
 | T-021 | builder-engine | verifier | 1 | PASS | none | EVT-20261219T1859Z-verifier-004 | PASS |
 | T-022 | builder-engine | verifier | 1 | PASS | none | EVT-20261219T1859Z-verifier-004 | PASS |
-| T-023 | builder-ai | verifier | 1 | FAIL (→ FIX) | D-1 (@google/genai in dist/index.html importmap) | EVT-20261219T1859Z-verifier-004 | FIXING |
+| T-023 | builder-ai | verifier | 2 | PASS | D-1 (fixed round 2) | EVT-20261219T1904Z-verifier-005 | PASS |
 | T-024 | builder-engine | verifier | 1 | PASS | none | EVT-20261219T1859Z-verifier-004 | PASS |
 | T-030 | | | | | | | TODO |
 | T-031 | | | | | | | TODO |
