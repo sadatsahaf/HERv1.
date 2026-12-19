@@ -12,7 +12,7 @@
 | D-008 | 2026-12-10 | "Run demo scenario" button is **parked** (T-050) pending CTM answer O-1 | Optional; schedule protection | Parked |
 | D-009 | 2026-12-10 | **All documentation is markdown** | CTM instruction | Active |
 | D-010 | 2026-12-10 | **Loop engineering** (builder → independent verifier → fix, max 3 rounds) and an **always-on scribe** govern all agent work | CTM instruction; reduces false "done" | Active |
-| D-011 | 2026-12-10 | Gemini model id is **not hard-coded**; builder verifies a current valid id from official docs at T-022 and records it here | Model names change; current string likely retired | Pending (T-022) |
+| D-011 | 2026-12-10 | Gemini model id is **not hard-coded**; builder verifies a current valid id from official docs at T-023 and records it here (`gemini-2.5-flash` via `GEMINI_MODEL`) | Model names change; current string likely retired | Active (T-023: `gemini-2.5-flash`) |
 | D-012 | 2026-12-12 | **Re-scope (supersedes D-001, D-007, D-008):** target is a **strong base structure** on the existing demo by end of Sun 13 Dec; every feature works through the real architecture, untuned; **fine-tuning happens on hackathon day (Mon 14 Dec)**. Not production-ready in two days. | CTM clarification; demo is kept and extended, not remade | Active |
 | D-013 | 2026-12-12 | **Server owns telemetry, status and alerts.** Clients may write only notes, safe zones, alert `read`, own settings/profile | Prevents forged data; makes alerts trustworthy | Active |
 | D-014 | 2026-12-12 | **Circle-based data model** (`circles/{id}/…`, `memberUids`), deterministic circle id `circle-{uid}`; history arrays on patient doc are capped, full history in `readings` | Final-shaped model so hackathon work needs no migration | Active |

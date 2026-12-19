@@ -198,12 +198,17 @@ const App: React.FC = () => {
   };
 
   const handleAiAnalysis = async () => {
-    if (!selectedPatient) return;
+    if (!selectedPatient || !circleId) return;
     setIsAnalyzing(true);
     setShowAiModal(true);
-    const result = await analyzePatientStatus(selectedPatient);
-    setAiInsight(result);
-    setIsAnalyzing(false);
+    try {
+      const result = await analyzePatientStatus(circleId, selectedPatient.id);
+      setAiInsight(result);
+    } catch (err: unknown) {
+      setDataError(err instanceof Error ? err.message : 'AI analysis failed');
+    } finally {
+      setIsAnalyzing(false);
+    }
   };
 
   const dismissAlert = (id: string) => {

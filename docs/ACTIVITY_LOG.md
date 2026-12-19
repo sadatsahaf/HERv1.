@@ -149,3 +149,25 @@ Format: see `scribe.md` §3. Entries below the line "pre-scribe backfill" were r
 - files: `docs/ACTIVITY_LOG.md`
 - evidence: `npm run verify` exited 0 (`typecheck` 0 errors; `vite build` exit 0, `dist/assets/index-ByaC0z29.js`; `vitest run` 9/9 passed across `tests/auth.test.ts` (6) and `tests/bootstrap.test.ts` (3); `test:rules` 7/7 passed in Firestore emulator); `git grep` for `\bany\b` in `api/ lib/ services/` returned 0 hits; `git grep` for `INITIAL_PATIENTS|INITIAL_ALERTS` in `services/ App.tsx` returned 0 hits; secret scan and role leftover grep returned 0 code hits; `git diff 096466f..HEAD --stat` confirmed 0 UI-owned files touched.
 - next: T-010, T-011, T-012, T-013, T-014 all PASS (M1 complete, ready for M2).
+
+### EVT-20261219T1855Z-builder-engine-001
+- time: 2026-12-19T18:55Z (Dhaka UTC+6: 2026-12-20 00:55)
+- agent: builder-engine
+- task: T-020, T-021, T-022, T-023, T-024
+- phase: PLAN
+- intent: implement M2 Engine and AI (evaluator + thresholds, notify seam, /api/ingest, device simulator, /api/analyze + client proxy)
+- action: planning M2 in order: T-020 (config/thresholds.ts, lib/evaluator.ts, tests/evaluator.test.ts), T-024 (lib/notify.ts), T-021 (lib/deviceAuth.ts, lib/ingest.ts, api/ingest.ts, tests/ingest.test.ts), T-022 (scripts/device-key.ts, scripts/simulate.ts), T-023 (lib/analyze.ts, api/analyze.ts, services/geminiService.ts, App.tsx, tests/analyze.test.ts)
+- files: none
+- evidence: n/a — planning
+- next: implement T-020 (config/thresholds.ts, lib/evaluator.ts, tests/evaluator.test.ts)
+
+### EVT-20261219T1857Z-builder-engine-002
+- time: 2026-12-19T18:57Z (Dhaka UTC+6: 2026-12-20 00:57)
+- agent: builder-engine
+- task: T-020, T-021, T-022, T-023, T-024
+- phase: SELF-CHECK
+- intent: verify M2 Engine and AI implementation before independent verification
+- action: ran `npm run verify` (`typecheck` + `build` + `test` + `test:rules`)
+- files: `config/thresholds.ts`, `lib/evaluator.ts`, `lib/notify.ts`, `lib/deviceAuth.ts`, `lib/ingest.ts`, `api/ingest.ts`, `scripts/device-key.ts`, `scripts/simulate.ts`, `lib/analyze.ts`, `api/analyze.ts`, `services/geminiService.ts`, `App.tsx`, `docs/DECISIONS.md`, `tests/evaluator.test.ts`, `tests/ingest.test.ts`, `tests/analyze.test.ts`
+- evidence: `npm run verify` exited 0 (`typecheck` 0 errors; `vite build` exit 0; `vitest run` 37/37 passed across 5 test files; `test:rules` 7/7 passed in Firestore emulator).
+- next: hand off M2 (T-020..T-024) to independent verifier
