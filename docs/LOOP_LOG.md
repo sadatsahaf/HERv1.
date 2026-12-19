@@ -10,11 +10,11 @@ Rows are added when a task enters the loop and updated at every VERDICT. Rounds 
 | T-004 | builder-auth | verifier | 1 | PASS | none | EVT-20261212T0758Z-verifier-001 | PASS |
 | T-005 | builder-auth | verifier | 1 | PASS | none | EVT-20261212T0758Z-verifier-001 | PASS |
 | T-006 | builder-infra | verifier | 1 | PASS | none | EVT-20261212T0758Z-verifier-001 | PASS |
-| T-010 | | | | | | | TODO |
-| T-011 | | | | | | | TODO |
-| T-012 | | | | | | | TODO |
-| T-013 | | | | | | | TODO |
-| T-014 | | | | | | | TODO |
+| T-010 | builder-data | verifier-1 | 1 | PASS | none | EVT-20261219T1852Z-verifier-003 | PASS |
+| T-011 | builder-data | verifier-1 | 1 | PASS | none | EVT-20261219T1852Z-verifier-003 | PASS |
+| T-012 | builder-data | verifier-1 | 1 | PASS | none | EVT-20261219T1852Z-verifier-003 | PASS |
+| T-013 | builder-data | verifier-1 | 1 | PASS | none | EVT-20261219T1852Z-verifier-003 | PASS |
+| T-014 | builder-data | verifier-1 | 1 | PASS | none | EVT-20261219T1852Z-verifier-003 | PASS |
 | T-020 | | | | | | | TODO |
 | T-021 | | | | | | | TODO |
 | T-022 | | | | | | | TODO |

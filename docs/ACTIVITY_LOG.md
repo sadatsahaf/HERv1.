@@ -137,3 +137,15 @@ Format: see `scribe.md` §3. Entries below the line "pre-scribe backfill" were r
 - files: `types.ts`, `firestore.rules`, `firestore.indexes.json`, `firebase.json`, `vitest.config.ts`, `vitest.rules.config.ts`, `package.json`, `tests/rules.test.ts`, `lib/firebaseAdmin.ts`, `lib/http.ts`, `lib/auth.ts`, `tests/auth.test.ts`, `seed/seedData.ts`, `lib/bootstrap.ts`, `api/bootstrap.ts`, `api/reset.ts`, `services/apiClient.ts`, `tests/bootstrap.test.ts`, `firebaseConfig.ts`, `services/dataService.ts`, `App.tsx`
 - evidence: `npm run verify` exited 0 (`typecheck` 0 errors; `vite build` exit 0; `vitest run` 9/9 passed across `tests/auth.test.ts` and `tests/bootstrap.test.ts`; `test:rules` 7/7 passed in Firestore emulator).
 - next: hand off M1 (T-010..T-014) to independent verifier
+
+
+### EVT-20261219T1852Z-verifier-003
+- time: 2026-12-19T18:52Z (Dhaka UTC+6: 00:52)
+- agent: verifier
+- task: T-010, T-011, T-012, T-013, T-014
+- phase: VERDICT
+- intent: independently verify M1 Data Foundation (round 1) against docs/tasks.md, docs/db.md, docs/backend.md, and docs/verification.md
+- action: ran `npm run verify` (`typecheck`, `build`, `test`, `test:rules`), checked `git diff 096466f..HEAD --stat`, ran `git grep` for `any` in `api/ lib/ services/`, secrets, role leftovers, and mock fallbacks (`INITIAL_PATIENTS|INITIAL_ALERTS`), diffed `docs/db.md` §2 vs `types.ts` field-for-field, and inspected `firestore.rules`, `lib/firebaseAdmin.ts`, `lib/http.ts`, `lib/auth.ts`, `seed/seedData.ts`, `lib/bootstrap.ts`, `api/bootstrap.ts`, `api/reset.ts`, `services/apiClient.ts`, `firebaseConfig.ts`, `services/dataService.ts`, and `App.tsx`.
+- files: `docs/ACTIVITY_LOG.md`
+- evidence: `npm run verify` exited 0 (`typecheck` 0 errors; `vite build` exit 0, `dist/assets/index-ByaC0z29.js`; `vitest run` 9/9 passed across `tests/auth.test.ts` (6) and `tests/bootstrap.test.ts` (3); `test:rules` 7/7 passed in Firestore emulator); `git grep` for `\bany\b` in `api/ lib/ services/` returned 0 hits; `git grep` for `INITIAL_PATIENTS|INITIAL_ALERTS` in `services/ App.tsx` returned 0 hits; secret scan and role leftover grep returned 0 code hits; `git diff 096466f..HEAD --stat` confirmed 0 UI-owned files touched.
+- next: T-010, T-011, T-012, T-013, T-014 all PASS (M1 complete, ready for M2).
