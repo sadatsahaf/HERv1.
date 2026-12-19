@@ -15,11 +15,11 @@ Rows are added when a task enters the loop and updated at every VERDICT. Rounds 
 | T-012 | builder-data | verifier-1 | 1 | PASS | none | EVT-20261219T1852Z-verifier-003 | PASS |
 | T-013 | builder-data | verifier-1 | 1 | PASS | none | EVT-20261219T1852Z-verifier-003 | PASS |
 | T-014 | builder-data | verifier-1 | 1 | PASS | none | EVT-20261219T1852Z-verifier-003 | PASS |
-| T-020 | | | | | | | TODO |
-| T-021 | | | | | | | TODO |
-| T-022 | | | | | | | TODO |
-| T-023 | | | | | | | TODO |
-| T-024 | | | | | | | TODO |
+| T-020 | builder-engine | verifier | 1 | PASS | none | EVT-20261219T1859Z-verifier-004 | PASS |
+| T-021 | builder-engine | verifier | 1 | PASS | none | EVT-20261219T1859Z-verifier-004 | PASS |
+| T-022 | builder-engine | verifier | 1 | PASS | none | EVT-20261219T1859Z-verifier-004 | PASS |
+| T-023 | builder-ai | verifier | 1 | FAIL (→ FIX) | D-1 (@google/genai in dist/index.html importmap) | EVT-20261219T1859Z-verifier-004 | FIXING |
+| T-024 | builder-engine | verifier | 1 | PASS | none | EVT-20261219T1859Z-verifier-004 | PASS |
 | T-030 | | | | | | | TODO |
 | T-031 | | | | | | | TODO |
 | T-032 | | | | | | | TODO |
