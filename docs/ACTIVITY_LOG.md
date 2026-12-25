@@ -204,3 +204,14 @@ Format: see `scribe.md` §3. Entries below the line "pre-scribe backfill" were r
 - files: `docs/ACTIVITY_LOG.md`
 - evidence: `npm run verify` exited 0 (`typecheck` 0 errors; `vite build` exit 0, `dist/index.html` + `dist/assets/index-CJKoQFLZ.js`; `vitest run` 37/37 passed across 5 files; `test:rules` 7/7 passed); `Select-String` on `dist/` returned `0` matches.
 - next: T-023 PASS (all M2 tasks T-020..T-024 now PASS).
+
+### EVT-20261225T1658Z-builder-infra-003
+- time: 2026-12-25T16:58Z (Dhaka UTC+6: 22:58)
+- agent: builder-infra
+- task: T-030, T-031
+- phase: BUILD
+- intent: start M3 Firebase & Vercel setup for hercules-monitor-app-dev and he-rv1
+- action: added `.firebaserc` (`hercules-monitor-app-dev`), deployed `firestore.rules` to `hercules-monitor-app-dev`, configured 10 non-secret/public env vars (`VITE_FIREBASE_*`, `FIREBASE_PROJECT_ID`, `GEMINI_MODEL`, `ALLOWED_ORIGINS`, `ALLOW_RESET`) on Vercel project `he-rv1` (`prj_l1aoge16UHhtW4XYFxuv8QvbWiSJ`) for production & preview
+- files: `.firebaserc`, `memory.md`
+- evidence: `npx firebase deploy --only firestore:rules --project hercules-monitor-app-dev --non-interactive` exited 0 ("Deploy complete!"); Vercel `create_project_env` returned 10 created, 0 failed.
+- next: awaiting CTM to set the 4 server secrets (`FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`, `GEMINI_API_KEY`, `DEVICE_KEY_SECRET`) in Vercel and confirm Firebase Auth/Authorized Domains checklist, then merge `develop` -> `main` and deploy.
